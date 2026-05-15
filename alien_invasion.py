@@ -1,6 +1,7 @@
 import sys
 import pygame
 from settings import Settings
+from spaceship import Spaceship
 
 class AlienInvasion:
     """Class for managing game resources and behaviour """
@@ -13,6 +14,8 @@ class AlienInvasion:
 
         self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion")
+
+        self.spaceship = Spaceship(self)
         
         # Setting background colour
         self.bg_colour = (230, 230, 230)
@@ -27,6 +30,7 @@ class AlienInvasion:
 
             # Background colour changes after each cycle iteration
             self.screen.fill(self.settings.bg_colour)
+            self.spaceship.blitme()
 
             # Displaying the last rendered frame
             pygame.display.flip()
