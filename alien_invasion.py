@@ -1,5 +1,6 @@
 import sys
 import pygame
+from settings import Settings
 
 class AlienInvasion:
     """Class for managing game resources and behaviour """
@@ -8,7 +9,9 @@ class AlienInvasion:
         """Initializes the game and creates game resources"""
         pygame.init()
         self.clock = pygame.time.Clock()
-        self.screen = pygame.display.set_mode((1200, 800))
+        self.settings = Settings()
+
+        self.screen = pygame.display.set_mode((self.settings.screen_width, self.settings.screen_height))
         pygame.display.set_caption("Alien Invasion")
         
         # Setting background colour
@@ -23,7 +26,7 @@ class AlienInvasion:
                     sys.exit()
 
             # Background colour changes after each cycle iteration
-            self.screen.fill(self.bg_colour)
+            self.screen.fill(self.settings.bg_colour)
 
             # Displaying the last rendered frame
             pygame.display.flip()
