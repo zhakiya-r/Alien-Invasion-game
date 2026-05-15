@@ -23,20 +23,24 @@ class AlienInvasion:
     def run_game(self):
         """Runs the game's main cycle"""
         while True:
-            # Keyboard and mouse event handling
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    sys.exit()
-
-            # Background colour changes after each cycle iteration
-            self.screen.fill(self.settings.bg_colour)
-            self.spaceship.blitme()
-
-            # Displaying the last rendered frame
-            pygame.display.flip()
+            self._check_events()
+            self._update_screen()
             self.clock.tick(60)
+    
+    def _check_events(self):
+        """Handles keyboard input and mouse events"""
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                sys.exit()
+
+    def _update_screen(self):
+        """Updates the screen and renders the new display"""
+        self.screen.fill(self.settings.bg_colour)
+        self.spaceship.blitme()
+
+        pygame.display.flip()
 
 if __name__ == "__main__":
-    # Create an instance and start the game
+    # Creates an instance and starts the game
     ai = AlienInvasion()
     ai.run_game()
