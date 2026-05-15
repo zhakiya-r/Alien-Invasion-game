@@ -24,6 +24,7 @@ class AlienInvasion:
         """Runs the game's main cycle"""
         while True:
             self._check_events()
+            self.spaceship.update()
             self._update_screen()
             self.clock.tick(60)
     
@@ -32,6 +33,24 @@ class AlienInvasion:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
+            elif event.type == pygame.KEYDOWN:
+                self._check_keydown_events(event)
+            elif event.type == pygame.KEYUP:
+                self._check_keyup_events(event)
+
+    def _check_keydown_events(self, event):
+        """Reacts to pressing key"""
+        if event.key == pygame.K_RIGHT:
+            self.spaceship.moving_right = True
+        elif event.key == pygame.K_LEFT:
+            self.spaceship.moving_left = True
+
+    def _check_keyup_events(self, event):
+        """Reacts to releasing key"""
+        if event.key == pygame.K_RIGHT:
+            self.spaceship.moving_right = False
+        elif event.key == pygame.K_LEFT:
+            self.spaceship.moving_left = False
 
     def _update_screen(self):
         """Updates the screen and renders the new display"""

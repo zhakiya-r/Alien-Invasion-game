@@ -6,6 +6,7 @@ class Spaceship:
     def __init__(self, ai_game):
         """Initializes spaceship and sets its initial position"""
         self.screen = ai_game.screen
+        self.settings = ai_game.settings
         self.screen_rect = ai_game.screen.get_rect()
 
         # Uploads spaceship image and gets a rectangle
@@ -14,6 +15,24 @@ class Spaceship:
 
         # New spaceship appears at the bottom of the window
         self.rect.midbottom = self.screen_rect.midbottom
+
+        # Storing the spaceship's center coordinate as a float
+        self.x = float(self.rect.x)
+
+        # Movement flag: starting from still spaceship
+        self.moving_right = False
+        self.moving_left = False
+
+    def update(self):
+        """Updates spaceship position considering flag"""
+        # Updating the x attribute, not rect
+        if self.moving_right and self.rect.right < self.screen_rect.right:
+            self.x += self.settings.spaceship_speed
+        if self.moving_left and self.rect.left > 0:
+            self.x -= self.settings.spaceship_speed
+
+        # Updating the rect attribute based on self.x
+        self.rect.x = self.x
 
     def blitme(self):
         """Draws spaceship in current position"""
