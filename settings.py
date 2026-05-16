@@ -13,3 +13,7 @@ class Settings:
         self.bullet_height = 15
         self.bullet_colour = (255, 60, 60)
         self.bullets_allowed = 3
+        self.alien_speed = 1.0
+        self.fleet_drop_speed = 10
+        # fleet_direction = 1 identifies movement to the right; -1 to the left
+        self.fleet_direction = 1
