@@ -2,6 +2,7 @@ import sys
 import pygame
 from settings import Settings
 from spaceship import Spaceship
+from bullet import Bullet
 
 class AlienInvasion:
     """Class for managing game resources and behaviour """
@@ -18,6 +19,7 @@ class AlienInvasion:
         pygame.display.set_caption("Alien Invasion")
 
         self.spaceship = Spaceship(self)
+        self.bullets = pygame.sprite.Group()
         
         # Setting background colour
         self.bg_colour = (230, 230, 230)
@@ -27,6 +29,7 @@ class AlienInvasion:
         while True:
             self._check_events()
             self.spaceship.update()
+            self._update_bullets()
             self._update_screen()
             self.clock.tick(60)
     
@@ -48,6 +51,8 @@ class AlienInvasion:
             self.spaceship.moving_left = True
         elif event.key == pygame.K_q:
             sys.exit()
+        elif event.key == pygame.K_SPACE:
+            self._fire_bullet()
 
     def _check_keyup_events(self, event):
         """Reacts to releasing key"""
@@ -56,9 +61,26 @@ class AlienInvasion:
         elif event.key == pygame.K_LEFT:
             self.spaceship.moving_left = False
 
+    def _fire_bullet(self):
+        """Creates a new bullet and adds it in bullets group"""
+        if len(self.bullets) < self.settings.bullets_allowed:
+            new_bullet = Bullet(self)
+            self.bullets.add(new_bullet)
+
+    def _update_bullets(self):
+        """Updates bullet positions and removes old bullets"""
+        # Updating bullet positions
+        self.bullets.update()
+        # Removing bullets that are out of screen
+        for bullet in self.bullets.copy():
+            if bullet.rect.bottom <= 0:
+                self.bullets.remove(bullet)
+
     def _update_screen(self):
         """Updates the screen and renders the new display"""
         self.screen.fill(self.settings.bg_colour)
+        for bullet in self.bullets.sprites():
+            bullet.draw_bullet()
         self.spaceship.blitme()
 
         pygame.display.flip()
