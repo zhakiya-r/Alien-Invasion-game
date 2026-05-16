@@ -3,6 +3,7 @@ import pygame
 from settings import Settings
 from spaceship import Spaceship
 from bullet import Bullet
+from alien import Alien
 
 class AlienInvasion:
     """Class for managing game resources and behaviour """
@@ -20,6 +21,9 @@ class AlienInvasion:
 
         self.spaceship = Spaceship(self)
         self.bullets = pygame.sprite.Group()
+        self.aliens = pygame.sprite.Group()
+
+        self._create_fleet()
         
         # Setting background colour
         self.bg_colour = (230, 230, 230)
@@ -76,12 +80,38 @@ class AlienInvasion:
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
 
+    def _create_fleet(self):
+        """Creates alien fleet"""
+        # Creating an alien
+        alien = Alien(self)
+        alien_width, alien_height = alien.rect.size
+
+        current_x, current_y = alien_width, alien_height
+        while current_y < (self.settings.screen_height - 3 * alien_height):
+            while current_x < (self.settings.screen_width - 2 * alien_width):
+                self._create_alien(current_x, current_y)
+                current_x += 2 * alien_width
+            
+            # End of row: resets x-position and increments y-position
+            current_x = alien_width
+            current_y += 2 * alien_height
+
+    def _create_alien(self, x_position, y_position):
+        """Creates an alien at certain position"""
+        new_alien = Alien(self)
+        new_alien.x = x_position
+        new_alien.rect.x = x_position
+        new_alien.rect.y = y_position
+        self.aliens.add(new_alien)
+
+
     def _update_screen(self):
         """Updates the screen and renders the new display"""
         self.screen.fill(self.settings.bg_colour)
         for bullet in self.bullets.sprites():
             bullet.draw_bullet()
         self.spaceship.blitme()
+        self.aliens.draw(self.screen)
 
         pygame.display.flip()
 
