@@ -5,6 +5,7 @@ import pygame
 
 from settings import Settings
 from game_stats import GameStats
+from button import Button
 from spaceship import Spaceship
 from bullet import Bullet
 from alien import Alien
@@ -33,8 +34,11 @@ class AlienInvasion:
         # Setting background colour
         self.bg_colour = (230, 230, 230)
 
-        # The game runs in active status
-        self.game_active = True
+        # The game runs in inactive status
+        self.game_active = False
+
+        # Creating 'Play' button
+        self.play_button = Button(self, "Play")
 
     def run_game(self):
         """Runs the game's main cycle"""
@@ -52,10 +56,31 @@ class AlienInvasion:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 sys.exit()
+            elif event.type == pygame.MOUSEBUTTONDOWN:
+                mouse_pos = pygame.mouse.get_pos()
+                self._check_play_button(mouse_pos)
             elif event.type == pygame.KEYDOWN:
                 self._check_keydown_events(event)
             elif event.type == pygame.KEYUP:
                 self._check_keyup_events(event)
+
+    def _check_play_button(self, mouse_pos):
+        """Starts new game when 'Play' button is clicked"""
+        button_clicked = self.play_button.rect.collidepoint(mouse_pos)
+        if button_clicked and not self.game_active:
+            # Resetting game stats
+            self.stats.reset_stats()
+            self.game_active = True
+            # Cursor is hidden
+            pygame.mouse.set_visible(False)
+
+            # Clearing 'aliens' and 'bullets' groups
+            self.bullets.empty()
+            self.aliens.empty()
+
+            # Creating a new fleet and positioning the spaceship in the bottom middle
+            self._create_fleet()
+            self.spaceship.center_spaceship()
 
     def _check_keydown_events(self, event):
         """Reacts to pressing key"""
@@ -164,6 +189,8 @@ class AlienInvasion:
             sleep(0.5)
         else:
             self.game_active = False
+            # Cursor is visible again
+            pygame.mouse.set_visible(True)
 
     def _check_aliens_bottom(self):
         """Checks if aliens reached the bottom edge of the screen"""
@@ -179,6 +206,10 @@ class AlienInvasion:
             bullet.draw_bullet()
         self.spaceship.blitme()
         self.aliens.draw(self.screen)
+
+        # Button 'Play' is shown iff the game is inactive
+        if not self.game_active:
+            self.play_button.draw_button()
 
         pygame.display.flip()
 
