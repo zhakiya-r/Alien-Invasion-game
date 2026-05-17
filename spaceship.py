@@ -37,3 +37,8 @@ class Spaceship:
     def blitme(self):
         """Draws spaceship in current position"""
         self.screen.blit(self.image, self.rect)
+
+    def center_spaceship(self):
+        """Positions the spaceship in the bottom middle of the screen"""
+        self.rect.midbottom = self.screen_rect.midbottom
+        self.x = float(self.rect.x)

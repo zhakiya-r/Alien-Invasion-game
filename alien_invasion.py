@@ -1,6 +1,10 @@
 import sys
+from time import sleep
+
 import pygame
+
 from settings import Settings
+from game_stats import GameStats
 from spaceship import Spaceship
 from bullet import Bullet
 from alien import Alien
@@ -19,6 +23,7 @@ class AlienInvasion:
         self.settings.screen_height = self.screen.get_rect().height
         pygame.display.set_caption("Alien Invasion")
 
+        self.stats = GameStats(self)
         self.spaceship = Spaceship(self)
         self.bullets = pygame.sprite.Group()
         self.aliens = pygame.sprite.Group()
@@ -28,13 +33,17 @@ class AlienInvasion:
         # Setting background colour
         self.bg_colour = (230, 230, 230)
 
+        # The game runs in active status
+        self.game_active = True
+
     def run_game(self):
         """Runs the game's main cycle"""
         while True:
             self._check_events()
-            self.spaceship.update()
-            self._update_bullets()
-            self._update_aliens()
+            if self.game_active:
+                self.spaceship.update()
+                self._update_bullets()
+                self._update_aliens()
             self._update_screen()
             self.clock.tick(60)
     
@@ -81,11 +90,27 @@ class AlienInvasion:
             if bullet.rect.bottom <= 0:
                 self.bullets.remove(bullet)
 
+        self._check_bullet_alien_collisions()
+        
+    def _check_bullet_alien_collisions(self):
+        """Processes collisions of bullets with aliens"""
+        # Deleting bullets and aliens that collide with each other
+        collisions = pygame.sprite.groupcollide(self.bullets, self.aliens, True, True)
+        if not self.aliens:
+            # Destroying existing bullets and creating a new fleet
+            self.bullets.empty()
+            self._create_fleet()
+
     def _update_aliens(self):
         """Checks if the fleet reached the edge of the screen
         and updates the positions of all aliens in the fleet"""
         self._check_fleet_edges()
         self.aliens.update()
+        # Checking collisions "spaceship - alien"
+        if pygame.sprite.spritecollideany(self.spaceship, self.aliens):
+            self._spaceship_hit()
+        # Checking if aliens reached the bottom edge of the screen
+        self._check_aliens_bottom()
 
     def _create_fleet(self):
         """Creates alien fleet"""
@@ -123,6 +148,29 @@ class AlienInvasion:
         for alien in self.aliens.sprites():
             alien.rect.y += self.settings.fleet_drop_speed
         self.settings.fleet_direction *= -1
+
+    def _spaceship_hit(self):
+        """Processes the collision of the spaceship with aliens"""
+        # Decreasing spaceships_left
+        if self.stats.spaceships_left > 0:
+            self.stats.spaceships_left -= 1
+            # Clearing groups 'aliens' and 'bullets'
+            self.aliens.empty()
+            self.bullets.empty()
+            # Creating a new fleet and positioning the spaceship in the bottom middle
+            self._create_fleet()
+            self.spaceship.center_spaceship()
+            # Pause
+            sleep(0.5)
+        else:
+            self.game_active = False
+
+    def _check_aliens_bottom(self):
+        """Checks if aliens reached the bottom edge of the screen"""
+        for alien in self.aliens.sprites():
+            if alien.rect.bottom >= self.settings.screen_height:
+                self._spaceship_hit()
+                break
 
     def _update_screen(self):
         """Updates the screen and renders the new display"""
