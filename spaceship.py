@@ -1,10 +1,12 @@
 import pygame
+from pygame.sprite import Sprite
 
-class Spaceship:
+class Spaceship(Sprite):
     """Class for spaceship control"""
 
     def __init__(self, ai_game):
         """Initializes spaceship and sets its initial position"""
+        super().__init__()
         self.screen = ai_game.screen
         self.settings = ai_game.settings
         self.screen_rect = ai_game.screen.get_rect()
